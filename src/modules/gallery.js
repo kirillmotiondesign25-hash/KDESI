@@ -5,6 +5,17 @@ export function initGallery(slug,prefix) {
   const controller=new AbortController(), options={signal:controller.signal};
   const image=document.getElementById('lightbox-image');
   let index=0,opener;
+  let start;
+  image.addEventListener('pointerdown',event=>{
+    start=event.isPrimary && event.pointerType!=='mouse' ? event : null;
+  },options);
+  image.addEventListener('pointercancel',()=>{start=null;},options);
+  image.addEventListener('pointerup',event=>{
+    if(!start || event.pointerId!==start.pointerId)return;
+    const dx=event.clientX-start.clientX,dy=event.clientY-start.clientY;
+    start=null;
+    if(Math.abs(dx)>45 && Math.abs(dx)>1.4*Math.abs(dy))show(index+(dx<0?1:-1));
+  },options);
   function show(value) {
     index=(value+project.images.length)%project.images.length;
     image.src=`${prefix}images/${project.images[index]}-1600.webp`;

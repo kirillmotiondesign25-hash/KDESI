@@ -1,5 +1,6 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { compact, initTouch, initScrollMotion } from './mobile.js';
 gsap.registerPlugin(ScrollTrigger);
 
 export function initAnimations() {
@@ -30,7 +31,9 @@ export function initAnimations() {
       gsap.from(element,{clipPath:'inset(8% 0 8% 0)',duration:1,ease:'power2.out',scrollTrigger:{trigger:element,start:'top 90%',once:true},clearProps:'clipPath'});
     });
   });
-  media.add('(min-width: 1001px) and (prefers-reduced-motion: no-preference)',()=> {
+  media.add('(any-pointer: coarse) and (prefers-reduced-motion: no-preference)',()=>initTouch(gsap));
+  media.add(compact,()=>initScrollMotion(gsap,refresh));
+  media.add('(min-width: 1001px) and (pointer:fine) and (hover:hover) and (prefers-reduced-motion: no-preference)',()=> {
     const showcase=document.querySelector('.showcase');
     if (showcase) {
       const panels=[...showcase.querySelectorAll('.showcase-panel')];
@@ -74,6 +77,7 @@ export function initAnimations() {
       let rect;
       area.addEventListener('pointerenter',()=>{rect=area.getBoundingClientRect();},eventOptions);
       area.addEventListener('pointermove',event=> {
+        if(event.pointerType==='touch')return;
         if(!rect)rect=area.getBoundingClientRect();
         const x=Math.max(-1,Math.min(1,(event.clientX-rect.left)/rect.width*2-1));
         const y=Math.max(-1,Math.min(1,(event.clientY-rect.top)/rect.height*2-1));
@@ -97,7 +101,7 @@ export function initAnimations() {
       observer.observe(area);
       area.addEventListener('pointerenter',event=>{rect=area.getBoundingClientRect();previous={x:event.clientX,y:event.clientY,time:performance.now()};},eventOptions);
       area.addEventListener('pointermove',event=> {
-        if(!visible || !rect)return;
+        if(event.pointerType==='touch' || !visible || !rect)return;
         const now=performance.now(),dx=event.clientX-previous.x,dy=event.clientY-previous.y;
         const distance=Math.hypot(dx,dy),elapsed=now-previous.time;
         if(distance<65 || elapsed<65)return;

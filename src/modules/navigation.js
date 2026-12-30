@@ -24,7 +24,7 @@ export function initNavigation() {
     }
   },options);
   document.addEventListener('click',event => { if (open && !event.target.closest('.site-header')) setOpen(false); },options);
-  window.addEventListener('resize',() => { if (innerWidth>1000 && open) setOpen(false); },options);
+  window.addEventListener('resize',() => { if (open && getComputedStyle(toggle).display==='none') setOpen(false); },options);
   nav.addEventListener('click',event => { if (event.target.closest('a')) setOpen(false); },options);
   return () => { controller.abort(); document.body.classList.remove('menu-open'); };
 }

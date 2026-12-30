@@ -3,12 +3,13 @@ import { initNavigation } from './modules/navigation.js';
 import { initFilters } from './modules/filters.js';
 import { initGallery } from './modules/gallery.js';
 import { initContact } from './modules/contact.js';
+import { initSwipeGallery } from './modules/mobile.js';
 const { page, slug = '', prefix } = document.body.dataset;
 let cleanup = () => {};
 let animationGeneration = 0;
 function mount() {
   cleanup();
-  const disposers = [initNavigation(), initFilters(), initGallery(slug, prefix), initContact()];
+  const disposers = [initNavigation(), initFilters(), initGallery(slug, prefix), initContact(), initSwipeGallery()];
   const generation = ++animationGeneration;
   import('./modules/animations.js').then(({ initAnimations }) => {
     if (generation === animationGeneration) disposers.push(initAnimations());

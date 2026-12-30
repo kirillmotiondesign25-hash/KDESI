@@ -11,6 +11,7 @@ export async function generate() {
     const result=render(page,'en',slug,prefix);
     const russian=render(page,'ru',slug,prefix);
     const html=`<!doctype html>\n<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="${prefix}src/styles.css">
+<link rel="stylesheet" href="${prefix}src/mobile.css">
 <style>@view-transition{navigation:auto}</style>
 <link rel="preload" as="font" type="font/woff2" crossorigin href="${prefix}node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2">
 <script>
