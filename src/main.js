@@ -1,4 +1,3 @@
-import './styles.css';
 import { initLanguage } from './modules/language.js';
 import { initNavigation } from './modules/navigation.js';
 import { initFilters } from './modules/filters.js';
@@ -17,5 +16,7 @@ function mount() {
   cleanup = () => disposers.forEach(fn => fn?.());
 }
 initLanguage(page, slug, prefix, mount);
-window.addEventListener('pagehide', () => { ++animationGeneration; cleanup(); });
-window.addEventListener('pageshow', event => { if (event.persisted) mount(); });
+// Leave the outgoing page intact for view transitions and the back/forward cache.
+window.addEventListener('pageshow', event => {
+  if (event.persisted) window.dispatchEvent(new Event('portfolio:layout'));
+});

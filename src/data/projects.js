@@ -45,4 +45,3 @@ export const projects = [
 ].map(p => ({ tools: [], permissionConfirmed: false, ...p }));
 
 export const spotifyDisclaimer = l('This is an unofficial educational design concept created for portfolio purposes. It is not affiliated with, commissioned by, or endorsed by Spotify. Third-party photographs, logos and trademarks belong to their respective rights holders.', 'Неофициальный учебный дизайн-концепт для портфолио. Проект не связан со Spotify, не создан по заказу компании и не одобрен ею. Сторонние фотографии, логотипы и товарные знаки принадлежат их правообладателям.');
-export const socials = { Telegram: 'https://t.me/kdesi_ee', Behance: 'https://www.behance.net/kirillpopov25', Dribbble: 'https://dribbble.com/letter22211', GitHub: 'https://github.com/kirillmotiondesign25-hash' };

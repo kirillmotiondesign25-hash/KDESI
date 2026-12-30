@@ -3,6 +3,9 @@ import { readFile, stat } from 'node:fs/promises';
 import { render } from '../src/templates.js';
 import { projects } from '../src/data/projects.js';
 import { pages } from './generate.mjs';
+import { publicContacts, socials } from '../src/data/contacts.js';
+assert(!publicContacts({...socials,Fiverr:'https://www.fiverr.com/seller_dashboard'}).some(([name])=>name==='Fiverr'));
+assert(publicContacts({...socials,Fiverr:'https://www.fiverr.com/example_user'}).some(([name])=>name==='Fiverr'));
 const slugs=new Set();
 for(const project of projects) {
   assert(!slugs.has(project.slug),`Duplicate slug ${project.slug}`);slugs.add(project.slug);
@@ -16,6 +19,9 @@ for(const [filename,page,slug] of pages)for(const lang of ['en','ru']) {
   assert(!rendered.html.includes('undefined'),`${filename}/${lang}: undefined content`);
   assert(rendered.title && rendered.description);
   const html=await readFile(`dist/${filename}`,'utf8');
+  assert(!/github\.com|>GitHub<|\/src\/main\.js|node_modules\//i.test(html),filename);
+  assert(/<link rel="stylesheet"[^>]*assets\/[^>]+\.css"/.test(html.split('</head>')[0]),filename);
+  for(const [name,href] of publicContacts())assert(rendered.html.includes(`href="${href}"`),name);
   assert(html.includes('<main'),`${filename}: static main content`);
   for(const [,href] of rendered.html.matchAll(/href="([^"]+)"/g)) {
     const link=new URL(href.replaceAll('&amp;','&'),`https://local.test/repo/${filename}`);

@@ -1,6 +1,6 @@
 # KDESI — Interactive Creative Portfolio
 
-Локальный многостраничный сайт-портфолио Кирилла. Vite, HTML, CSS, JavaScript ES Modules, GSAP и ScrollTrigger. Без сервера, платных API и внешних шрифтов. Сайт **не опубликован**, файлы никуда не отправлялись.
+Локальный многостраничный сайт-портфолио Кирилла. Vite, HTML, CSS, JavaScript ES Modules, GSAP и ScrollTrigger. Без сервера, платных API и внешних шрифтов.
 
 ## Запуск
 
@@ -39,7 +39,8 @@ npm.cmd test
 
 ```text
 src/
-  data/projects.js      # проекты, категории, контакты, дисклеймер
+  data/projects.js      # проекты, категории, дисклеймер
+  data/contacts.js      # контактные ссылки и Fiverr
   data/services.js      # услуги, цены, этапы
   data/images.json      # размеры и происхождение оригиналов
   templates.js          # HTML всех страниц и оба языка
@@ -66,7 +67,7 @@ public/
   robots.txt
 ```
 
-Редактируйте `src/`, а не сгенерированные корневые HTML и `dist/`. Цвета, шрифт, отступы и базовый easing находятся в `:root` в `styles.css`. Основной язык статического HTML — английский; переключение происходит на клиенте. Изображения с английскими надписями являются оригинальными работами и при смене интерфейса не изменяются.
+Редактируйте `src/`, а не сгенерированные корневые HTML и `dist/`. Цвета, шрифт, отступы и базовый easing находятся в `:root` в `styles.css`. Обе версии встроены в HTML. Язык выбирается при разборе документа. Изображения с английскими надписями являются оригинальными работами и при смене интерфейса не изменяются.
 
 ## Материалы и точность описаний
 
@@ -76,7 +77,7 @@ public/
 
 Аватарка, обложка KDESI и PDF-брошюра в предоставленной папке отсутствовали. Вместо портрета используется типографическая композиция бренда; ссылка на несуществующий PDF не выводится. Если брошюра появится, положите её в `public/` и добавьте ссылку в `templates.js`.
 
-Для Spotify добавлен дисклеймер о неофициальном учебном характере. Разрешение на публичный показ материалов курса не предоставлено: `permissionConfirmed` для проектов равно `false`. Перед публикацией проверьте права на фотографии, материалы курса и логотипы; установите этот флаг только для разрешённых работ или уберите остальные проекты из каталога. Сам сайт остаётся локальным, пока вы явно не решите опубликовать его.
+Для Spotify добавлен дисклеймер о неофициальном учебном характере. Разрешение на публичный показ материалов курса не предоставлено: `permissionConfirmed` для проектов равно `false`. Перед публикацией проверьте права на фотографии, материалы курса и логотипы; установите этот флаг только для разрешённых работ или уберите остальные проекты из каталога.
 
 Четыре YouTube-референса из задания были недоступны для просмотра. Анимации реализованы по подробным текстовым описаниям задания; просмотр видео не заявляется.
 
@@ -107,26 +108,51 @@ node scripts/qa.mjs
 
 Это проверки Chromium. Отдельные Safari/Firefox и измерение стабильных 60 FPS на физических устройствах не заявляются.
 
-## Подготовка к GitHub Pages
+## Публикация на GitHub Pages
 
-Сборка использует относительные пути и работает как в корне домена, так и в подпапке репозитория. Маршруты — реальные HTML-файлы, без обязательных серверных перенаправлений.
+Репозиторий [kirillmotiondesign25-hash/KDESI](https://github.com/kirillmotiondesign25-hash/KDESI) подключён в GitHub Desktop. Сайт открывается по адресу [kirillmotiondesign25-hash.github.io/KDESI/](https://kirillmotiondesign25-hash.github.io/KDESI/). Имя папки в URL чувствительно к регистру.
 
-После выбора окончательного адреса:
+1. В [Settings → Pages](https://github.com/kirillmotiondesign25-hash/KDESI/settings/pages) выберите **Build and deployment → Source → GitHub Actions**. Публикация корня ветки отдаёт исходники Vite. Для этого проекта нужен результат сборки.
+2. В GitHub Desktop откройте KDESI, ветку main. Проверьте Changes, в том числе новый src/data/contacts.js и .github/workflows/pages.yml. Сохраните изменения через **Commit to main**, затем **Push origin**.
+3. Откройте [Actions → Publish KDESI](https://github.com/kirillmotiondesign25-hash/KDESI/actions/workflows/pages.yml). После успешных build и deploy проверьте сайт. Если вы поменяли источник Pages уже после push, запустите Run workflow для main.
+4. При следующих push в main сборка и публикация выполняются автоматически. Для повторной публикации без коммита есть Run workflow.
+
+Workflow получает адрес через actions/configure-pages, задаёт SITE_URL, запускает npm ci, npm run build и npm test. На Pages отправляется **содержимое dist/** с index.html, 404.html, projects/, assets/, images/ и метаданными. Каталоги dist и node_modules исключены из Git. Вручную переносить файлы в корень или создавать gh-pages не нужно.
+
+В проекте 13 HTML-страниц без клиентского роутера. Vite использует относительный base. Для 404 сборка берёт путь из SITE_URL, чтобы стили, ссылки и скрипты работали на любой глубине. SITE_URL также задаёт canonical, Open Graph и sitemap. Обычная локальная сборка без SITE_URL рассчитана на корень сайта.
+
+### Проверка по пути опубликованного сайта в PowerShell
 
 ```powershell
-$env:SITE_URL = 'https://YOUR-USERNAME.github.io/YOUR-REPOSITORY'
+Set-Location 'C:\Users\Kirill\Documents\GitHub\KDESI'
+npm.cmd ci
+$env:SITE_URL = 'https://kirillmotiondesign25-hash.github.io/KDESI'
 npm.cmd run build
+npm.cmd test
+npm.cmd run preview -- --base /KDESI/ --port 4173 --strictPort
 ```
 
-Это добавит sitemap.xml, абсолютное Open Graph image, canonical и Sitemap в robots.txt. Пока адрес неизвестен, sitemap не создаётся. Не используйте адрес-пример в публичной сборке.
+Откройте http://127.0.0.1:4173/KDESI/ и http://127.0.0.1:4173/KDESI/missing/deep/page для проверки 404. Во втором терминале из той же папки выполните
 
-В `.github/workflows/pages.yml` есть **только ручной** workflow. Само добавление или изменение файлов не запускает публикацию. Чтобы опубликовать после проверки материалов:
+```powershell
+$env:QA_URL = 'http://127.0.0.1:4173/KDESI'
+npm.cmd run qa
+```
 
-1. Подтвердите разрешённые проекты (`permissionConfirmed: true`) и выполните `node scripts/check-publication.mjs`.
-2. Самостоятельно создайте репозиторий и загрузите исходники. Не загружайте `node_modules`, `.qa` и `.npm-cache`.
-3. В Settings → Pages выберите GitHub Actions.
-4. В Actions вручную запустите `Publish KDESI (manual)`. Адрес берётся из `configure-pages`.
+Вместо кнопок GitHub Desktop можно использовать Git после проверки изменений в выбранной ветке main.
 
-Другой вариант — самостоятельно разместить содержимое `dist/` в ветке публикации. В сборке есть `.nojekyll` и `404.html`. Сайт не содержит аналитики, внешних API и автоматической отправки сообщений.
+```powershell
+git status --short
+git add -- .github/workflows/pages.yml README.md package.json vite.config.js scripts src projects *.html
+git diff --cached --stat
+git commit -m "Build and deploy KDESI with Vite and fix stylesheet loading"
+git push origin main
+```
 
-Лицензии и происхождение ресурсов описаны в `THIRD_PARTY_NOTICES.md`.
+### Контактные ссылки
+
+Отредактируйте src/data/contacts.js и пересоберите сайт. Пока поле Fiverr пустое, кнопка не выводится. Для включения укажите полный HTTPS-адрес публичного профиля с именем пользователя. Адрес личного кабинета не принимается.
+
+Перед публичным показом учебных материалов убедитесь, что у вас есть разрешение. Команда node scripts/check-publication.mjs показывает неподтверждённые записи отдельно от технических проверок сборки. CI не меняет их статус и не проверяет права на материалы.
+
+[Документация Vite для GitHub Pages](https://vite.dev/guide/static-deploy.html#github-pages) · [Собственная 404 на GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-custom-404-page-for-your-github-pages-site) · [Лицензии](THIRD_PARTY_NOTICES.md)

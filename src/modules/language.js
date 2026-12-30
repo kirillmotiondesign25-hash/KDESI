@@ -8,7 +8,11 @@ export function initLanguage(page, slug, prefix, mount) {
     const scroll = window.scrollY;
     const result = render(page, lang, slug, prefix);
     document.documentElement.lang = lang;
-    document.getElementById('app').innerHTML = result.html;
+    const app = document.getElementById('app');
+    if (app.lang !== lang) {
+      app.innerHTML = result.html;
+      app.lang = lang;
+    }
     document.title = result.title;
     document.querySelector('meta[name="description"]').content = result.description;
     document.querySelector('meta[property="og:title"]').content = result.title;

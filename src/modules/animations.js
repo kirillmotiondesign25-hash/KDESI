@@ -9,9 +9,8 @@ export function initAnimations() {
   let refreshTimer;
   const refresh=()=> { clearTimeout(refreshTimer);refreshTimer=setTimeout(()=>ScrollTrigger.refresh(),100); };
   media.add('(prefers-reduced-motion: no-preference)',()=> {
-    gsap.from('.site-header .nav-link',{y:8,opacity:0,stagger:.045,duration:.5,clearProps:'all'});
-    gsap.from('[data-line]',{y:32,opacity:0,stagger:.13,duration:.9,ease:'power3.out',clearProps:'all'});
     document.querySelectorAll('[data-reveal]').forEach(element=> {
+      if (element.getBoundingClientRect().top < innerHeight) return;
       gsap.from(element,{y:32,opacity:0,duration:.8,ease:'power2.out',scrollTrigger:{trigger:element,start:'top 95%',once:true},clearProps:'all'});
     });
     // Image masks are confined to the gallery; content never depends on animation loading.

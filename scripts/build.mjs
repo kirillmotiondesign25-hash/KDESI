@@ -2,8 +2,12 @@ import { build } from 'vite';
 import { writeFile, readFile } from 'node:fs/promises';
 import { generate, pages } from './generate.mjs';
 await generate();
-await build();
+await build({configLoader:'native'});
 const site=process.env.SITE_URL?.replace(/\/$/,'');
+const basePath=site ? new URL(site).pathname.replace(/\/$/,'')+'/' : '/';
+// A missing URL can be arbitrarily deep. Resolve links against the Pages root.
+const missing=await readFile('dist/404.html','utf8');
+await writeFile('dist/404.html',missing.replace('<head>',`<head><base href="${basePath}">`));
 if(site) {
   const parsed=new URL(site);
   if(!['https:','http:'].includes(parsed.protocol))throw new Error('SITE_URL must be an HTTP(S) URL.');
@@ -12,7 +16,6 @@ if(site) {
   await writeFile('dist/robots.txt',`User-agent: *\nAllow: /\nSitemap: ${site}/sitemap.xml\n`);
   for(const [file] of pages) {
     let html=await readFile(`dist/${file}`,'utf8');
-    if(file==='404.html')html=html.replace('<head>',`<head><base href="${escapeXML(site)}/">`);
     html=html.replace('</head>',`<link rel="canonical" href="${escapeXML(site+'/'+(file==='index.html'?'':file))}"><meta property="og:url" content="${escapeXML(site+'/'+file)}"></head>`).replace(/content="\.\.?\/og-image.png"/,`content="${escapeXML(site)}/og-image.png"`);
     await writeFile(`dist/${file}`,html);
   }
