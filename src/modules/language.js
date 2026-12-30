@@ -7,12 +7,12 @@ export function initLanguage(page, slug, prefix, mount) {
   function apply(lang, persist = false) {
     const scroll = window.scrollY;
     const result = render(page, lang, slug, prefix);
-    document.documentElement.lang = lang;
     const app = document.getElementById('app');
-    if (app.lang !== lang) {
+    if (document.documentElement.dataset.uiLang !== lang || app.lang !== lang) {
       app.innerHTML = result.html;
-      app.lang = lang;
     }
+    document.documentElement.dataset.uiLang = lang;
+    document.documentElement.lang = app.lang = lang;
     document.title = result.title;
     document.querySelector('meta[name="description"]').content = result.description;
     document.querySelector('meta[property="og:title"]').content = result.title;
@@ -32,7 +32,7 @@ export function initLanguage(page, slug, prefix, mount) {
   }
   document.addEventListener('click', event => {
     const button = event.target.closest('[data-lang]');
-    if (button && button.dataset.lang !== document.documentElement.lang) apply(button.dataset.lang,true);
+    if (button && button.dataset.lang !== document.documentElement.dataset.uiLang) apply(button.dataset.lang,true);
   });
   apply(firstLanguage);
 }

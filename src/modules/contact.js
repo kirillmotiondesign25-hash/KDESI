@@ -3,7 +3,7 @@ export function initContact() {
   const form=document.getElementById('contact-form');
   if (!form) return;
   const controller=new AbortController();
-  const lang=document.documentElement.lang;
+  const lang=document.documentElement.dataset.uiLang;
   const t=(en,ru)=>lang==='ru'?ru:en;
   const selected=new URLSearchParams(location.search).get('service');
   if (services.some(s=>s.id===selected)) form.elements.service.value=selected;

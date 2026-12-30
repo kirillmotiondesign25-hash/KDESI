@@ -7,11 +7,23 @@ export function initAnimations() {
   const options={signal:controller.signal};
   const media=gsap.matchMedia();
   let refreshTimer;
-  const refresh=()=> { clearTimeout(refreshTimer);refreshTimer=setTimeout(()=>ScrollTrigger.refresh(),100); };
+  function dispose() {
+    controller.abort();
+    clearTimeout(refreshTimer);
+    media.revert();
+  }
+  const refresh=()=> {
+    clearTimeout(refreshTimer);
+    refreshTimer=setTimeout(()=>{
+      try { ScrollTrigger.refresh(); }
+      catch (error) { dispose(); console.warn('Scroll effects disabled',error); }
+    },100);
+  };
+  try {
   media.add('(prefers-reduced-motion: no-preference)',()=> {
     document.querySelectorAll('[data-reveal]').forEach(element=> {
       if (element.getBoundingClientRect().top < innerHeight) return;
-      gsap.from(element,{y:32,opacity:0,duration:.8,ease:'power2.out',scrollTrigger:{trigger:element,start:'top 95%',once:true},clearProps:'all'});
+      gsap.from(element,{immediateRender:false,y:32,opacity:0,duration:.8,ease:'power2.out',scrollTrigger:{trigger:element,start:'top 95%',once:true},clearProps:'all'});
     });
     // Image masks are confined to the gallery; content never depends on animation loading.
     document.querySelectorAll('.project-gallery .gallery-open').forEach(element=> {
@@ -34,11 +46,11 @@ export function initAnimations() {
           .from(panel.querySelector('.showcase-copy'),{y:30,opacity:0,duration:.5},position+.35);
       });
       // Inactive panels cannot capture keyboard focus under the current panel.
-      const focusTrigger=ScrollTrigger.create({trigger:showcase,start:'top 6%',end:()=>`+=${Math.min(innerHeight*2.3,2000)}`,onUpdate:()=> {
+      timeline.eventCallback('onUpdate',()=> {
         const time=timeline.time();
         const active=Math.min(panels.length-1,Math.max(0,Math.floor(time+.25)));
         panels.forEach((panel,i)=> { panel.inert=i!==active; });
-      }});
+      });
       panels.forEach((panel,i)=> {panel.inert=i!==0;});
       const skip=showcase.querySelector('.skip-showcase');
       const onSkip=event=> { event.preventDefault(); const target=document.getElementById('services-preview');target.setAttribute('tabindex','-1');target.focus({preventScroll:true});window.scrollTo({top:target.getBoundingClientRect().top+scrollY,behavior:'instant'}); };
@@ -46,7 +58,7 @@ export function initAnimations() {
       // Keep keyboard navigation from trapping the visitor in a pinned section.
       const onFocus=event=> {const panel=event.target.closest('.showcase-panel');if(panel) gsap.set(panel,{autoAlpha:1});};
       showcase.addEventListener('focusin',onFocus);
-      const cleanupShowcase=()=> { focusTrigger.kill();showcase.classList.remove('is-pinned');panels.forEach(p=>{p.inert=false;});skip.removeEventListener('click',onSkip);showcase.removeEventListener('focusin',onFocus); };
+      const cleanupShowcase=()=> { showcase.classList.remove('is-pinned');panels.forEach(p=>{p.inert=false;});skip.removeEventListener('click',onSkip);showcase.removeEventListener('focusin',onFocus); };
       // Return cleanup together with the spatial gallery below.
       showcase._cleanupMotion=cleanupShowcase;
     }
@@ -104,5 +116,11 @@ export function initAnimations() {
   window.addEventListener('portfolio:layout',refresh,options);
   document.fonts.ready.then(()=>{if(!controller.signal.aborted)refresh();});
   refresh();
-  return ()=> { controller.abort();clearTimeout(refreshTimer);media.revert(); };
+  return dispose;
+  } catch (error) {
+    dispose();
+    document.querySelector('.showcase')?.classList.remove('is-pinned');
+    document.querySelectorAll('.showcase-panel').forEach(panel=>{panel.inert=false;});
+    throw error;
+  }
 }

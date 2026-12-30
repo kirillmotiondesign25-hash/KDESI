@@ -18,7 +18,7 @@ export function initFilters() {
     cards.forEach(card=> { card.hidden = category!=='all' && !card.dataset.category.split(' ').includes(category); });
     const visible = cards.filter(c=>!c.hidden);
     empty.hidden = visible.length > 0;
-    document.querySelector('.filter-status').textContent = document.documentElement.lang === 'ru' ? `Показано проектов: ${visible.length}` : `${visible.length} projects shown`;
+    document.querySelector('.filter-status').textContent = document.documentElement.dataset.uiLang === 'ru' ? `Показано проектов: ${visible.length}` : `${visible.length} projects shown`;
     if (!reduced.matches) animations = visible.map(card=> {
       const old=before.get(card), current=card.getBoundingClientRect();
       return card.animate([{ transform:old?`translate(${old.left-current.left}px,${old.top-current.top}px)`:'translateY(24px)', opacity:old?1:0 },{transform:'none',opacity:1}],{duration:450,easing:'cubic-bezier(.22,1,.36,1)'});

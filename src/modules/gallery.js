@@ -8,7 +8,7 @@ export function initGallery(slug,prefix) {
   function show(value) {
     index=(value+project.images.length)%project.images.length;
     image.src=`${prefix}images/${project.images[index]}-1600.webp`;
-    image.alt=`${project.title[document.documentElement.lang]} — ${index+1}`;
+    image.alt=`${project.title[document.documentElement.dataset.uiLang]} — ${index+1}`;
     document.getElementById('lightbox-count').textContent=`${index+1} / ${project.images.length}`;
   }
   document.querySelectorAll('[data-gallery-index]').forEach(button=>button.addEventListener('click',()=> {

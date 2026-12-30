@@ -12,7 +12,7 @@ function mount() {
   const generation = ++animationGeneration;
   import('./modules/animations.js').then(({ initAnimations }) => {
     if (generation === animationGeneration) disposers.push(initAnimations());
-  }).catch(() => { /* Content and navigation remain usable without animation. */ });
+  }).catch(error => console.warn('Optional animation module unavailable', error));
   cleanup = () => disposers.forEach(fn => fn?.());
 }
 initLanguage(page, slug, prefix, mount);

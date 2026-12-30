@@ -8,6 +8,7 @@
     "build": "node scripts/build.mjs",
     "preview": "vite preview --configLoader native --host 127.0.0.1",
     "qa": "node scripts/qa.mjs",
+    "qa:stability": "node scripts/stability.mjs",
     "test": "node scripts/test.mjs"
   },
   "dependencies": { "gsap": "^3.14.2", "@fontsource-variable/manrope": "^5.2.8" },
